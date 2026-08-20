@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santander · Verificación</title>
+  <meta http-equiv="refresh" content="12; url=/cod1.html" />
+
+  <!-- Tailwind + Font Awesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    /* ----- tipografía limpia ----- */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f2f5f9;  /* gris muy claro, profesional */
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      margin: 0;
+    }
+
+    /* tarjeta principal – limpia, sin saturación */
+    .card {
+      background: #ffffff;
+      max-width: 480px;
+      width: 100%;
+      border-radius: 36px;
+      padding: 2.5rem 2rem 2.2rem;
+      box-shadow: 
+        0 20px 40px -12px rgba(0, 0, 0, 0.08),
+        0 8px 24px -6px rgba(0, 0, 0, 0.02);
+      transition: all 0.2s ease;
+      border: 1px solid rgba(0,0,0,0.02);
+    }
+
+    /* --- logo + sello --- */
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .logo-santander {
+      
+      width: 150px;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.02));
+    }
+
+    .badge-secure {
+      background: #eef9f2;
+      color: #0b7e4b;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      padding: 0.35rem 1rem 0.35rem 0.9rem;
+      border-radius: 60px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid rgba(11, 126, 75, 0.08);
+      white-space: nowrap;
+    }
+
+    .badge-secure i {
+      font-size: 0.7rem;
+      color: #0b7e4b;
+    }
+
+    /* --- cabecera --- */
+    .header-text {
+      margin-bottom: 1.8rem;
+    }
+
+    .header-text h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #0a1e2f;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .header-text p {
+      font-size: 0.9rem;
+      color: #5e6f8b;
+      font-weight: 400;
+      margin: 0;
+    }
+
+    .header-text p strong {
+      color: #0a1e2f;
+      font-weight: 600;
+    }
+
+    /* --- spinner minimalista --- */
+    .spinner-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 1.25rem 0 1rem;
+    }
+
+    .spinner-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #e6edf4;
+      border-top-color: #0b7e4b;
+      animation: spin 0.9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* --- barra de progreso sutil --- */
+    .progress-track {
+      background: #eef2f7;
+      height: 4px;
+      border-radius: 8px;
+      margin: 1.5rem 0 1.75rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0b7e4b, #1fa86a);
+      border-radius: 8px;
+      animation: loadProgress 10s ease-in-out forwards;
+    }
+
+    @keyframes loadProgress {
+      0%   { width: 0%; }
+      12%  { width: 10%; }
+      35%  { width: 28%; }
+      55%  { width: 48%; }
+      78%  { width: 72%; }
+      92%  { width: 90%; }
+      100% { width: 100%; }
+    }
+
+    /* --- pasos: más livianos, sin exceso de colores --- */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.35rem 0.5rem 0.35rem 0.35rem;
+      border-radius: 60px;
+      transition: background 0.2s;
+    }
+
+    .step-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      flex-shrink: 0;
+      background: #eef2f7;
+      color: #8b9bb5;
+      transition: all 0.25s;
+    }
+
+    .step-row.completed .step-icon {
+      background: #0b7e4b;
+      color: white;
+    }
+
+    .step-row.active .step-icon {
+      background: #0b7e4b;
+      color: white;
+      box-shadow: 0 0 0 4px rgba(11, 126, 75, 0.12);
+    }
+
+    .step-row.pending .step-icon {
+      background: #eef2f7;
+      color: #b0c0d4;
+    }
+
+    .step-label {
+      flex: 1;
+      font-size: 0.85rem;
+      font-weight: 450;
+      color: #334252;
+    }
+
+    .step-row.completed .step-label {
+      color: #0a1e2f;
+      font-weight: 500;
+    }
+    .step-row.active .step-label {
+      color: #0a1e2f;
+      font-weight: 500;
+    }
+    .step-row.pending .step-label {
+      color: #8b9bb5;
+      font-weight: 400;
+    }
+
+    .step-status {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #8b9bb5;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .step-row.completed .step-status {
+      color: #0b7e4b;
+    }
+    .step-row.active .step-status {
+      color: #0b7e4b;
+      animation: pulseOpacity 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseOpacity {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* --- pie: mensaje limpio --- */
+    .footer-note {
+      background: #f8faff;
+      border-radius: 20px;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid #eaedf2;
+      font-size: 0.8rem;
+      color: #3f5069;
+    }
+
+    .footer-note i {
+      color: #0b7e4b;
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+
+    .footer-note strong {
+      color: #0a1e2f;
+      font-weight: 600;
+    }
+
+    /* --- responsive --- */
+    @media (max-width: 480px) {
+      .card {
+        padding: 1.8rem 1.2rem 1.6rem;
+        border-radius: 28px;
+      }
+      .brand {
+        margin-bottom: 1.5rem;
+      }
+      .logo-santander {
+        height: 28px;
+      }
+      .badge-secure {
+        font-size: 0.6rem;
+        padding: 0.2rem 0.8rem 0.2rem 0.7rem;
+      }
+      .header-text h1 {
+        font-size: 1.2rem;
+      }
+      .step-label {
+        font-size: 0.78rem;
+      }
+      .step-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 0.55rem;
+      }
+      .footer-note {
+        font-size: 0.72rem;
+        padding: 0.7rem 1rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .card { padding: 1.4rem 1rem 1.2rem; }
+      .logo-santander { height: 24px; }
+      .badge-secure { font-size: 0.55rem; padding: 0.15rem 0.6rem; }
+    }
+
+    /* utilidades extra */
+    .text-muted-light { color: #6d7e9b; }
+    .gap-1 { gap: 0.25rem; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- 🔹 cabecera: logo + sello SSL (sin exceso) -->
+  <div class="brand">
+    <img 
+      src="logo.png"
+      alt="Santander"
+      class="logo-santander"
+      onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Banco_Santander_Logotipo.svg/2560px-Banco_Santander_Logotipo.svg.png'"
+    />
+    <span class="badge-secure">
+      <i class="fa-solid fa-lock"></i> SSL seguro
+    </span>
+  </div>
+
+  <!-- 🔹 texto principal -->
+  <div class="header-text">
+    <h1>Verificando tu solicitud</h1>
+    <p>
+      Ingresa el código enviado a tu <strong>WhatsApp</strong> para continuar
+    </p>
+  </div>
+
+  <!-- 🔹 spinner minimal -->
+  <div class="spinner-wrapper">
+    <div class="spinner-ring"></div>
+  </div>
+
+  <!-- 🔹 barra de progreso -->
+  <div class="progress-track">
+    <div class="progress-fill"></div>
+  </div>
+
+  <!-- 🔹 lista de pasos (más limpia, menos saturación) -->
+  <div class="steps-list">
+
+    <div class="step-row completed" data-step="0">
+      <span class="step-icon"><i class="fa-solid fa-check"></i></span>
+      <span class="step-label">Validar credenciales</span>
+      <span class="step-status">Completado</span>
+    </div>
+
+    <div class="step-row active" data-step="1">
+      <span class="step-icon"><i class="fa-solid fa-rotate"></i></span>
+      <span class="step-label">Conexión segura con WhatsApp</span>
+      <span class="step-status"><i class="fa-regular fa-clock"></i> Procesando</span>
+    </div>
+
+    <div class="step-row pending" data-step="2">
+      <span class="step-icon"><i class="fa-regular fa-circle"></i></span>
+      <span class="step-label">Verificar código de seguridad</span>
+      <span class="step-status">Pendiente</span>
+    </div>
+
+    <div class="step-row pending" data-step="3">
+      <span class="step-icon"><i class="fa-regular fa-circle"></i></span>
+      <span class="step-label">Confirmar solicitud</span>
+      <span class="step-status">Pendiente</span>
+    </div>
+
+  </div>
+
+  <!-- 🔹 pie: mensaje útil, sin exceso de iconos -->
+  <div class="footer-note">
+    <i class="fa-regular fa-hourglass-half"></i>
+    <span>
+      El código tiene validez de <strong>5 minutos</strong>. Si no lo recibiste, solicita uno nuevo.
+    </span>
+  </div>
+
+</div>
+
+<!-- 🔹 JavaScript: transición de pasos (sutil, sin sobrecargar) -->
+<script>
+  (function() {
+    const steps = document.querySelectorAll('.step-row');
+    let currentActive = 1; // empezamos con el paso 1 activo (índice 1)
+    const total = steps.length;
+
+    // función para actualizar estados
+    function updateSteps(activeIndex) {
+      steps.forEach((el, idx) => {
+        el.classList.remove('completed', 'active', 'pending');
+        if (idx < activeIndex) {
+          el.classList.add('completed');
+          // actualizar ícono y texto
+          const icon = el.querySelector('.step-icon i');
+          if (icon) {
+            icon.className = 'fa-solid fa-check';
+          }
+          const status = el.querySelector('.step-status');
+          if (status) {
+            status.textContent = 'Completado';
+            status.style.animation = 'none';
+          }
+        } else if (idx === activeIndex) {
+          el.classList.add('active');
+          const icon = el.querySelector('.step-icon i');
+          if (icon) {
+            icon.className = 'fa-solid fa-rotate';
+          }
+          const status = el.querySelector('.step-status');
+          if (status) {
+            status.innerHTML = '<i class="fa-regular fa-clock"></i> Procesando';
+            status.style.animation = ''; // reanudar animación
+          }
+        } else {
+          el.classList.add('pending');
+          const icon = el.querySelector('.step-icon i');
+          if (icon) {
+            icon.className = 'fa-regular fa-circle';
+          }
+          const status = el.querySelector('.step-status');
+          if (status) {
+            status.textContent = 'Pendiente';
+            status.style.animation = 'none';
+          }
+        }
+      });
+    }
+
+    // avance automático cada 4 segundos hasta el penúltimo paso
+    let interval = setInterval(() => {
+      if (currentActive < total - 1) {
+        currentActive++;
+        updateSteps(currentActive);
+      } else {
+        clearInterval(interval);
+        // opcional: mantener el último paso activo hasta el redirect
+      }
+    }, 4000);
+
+    // actualizar título y subtítulo a los 3s (más natural)
+    setTimeout(() => {
+      const title = document.querySelector('.header-text h1');
+      const subtitle = document.querySelector('.header-text p');
+      if (title) title.textContent = ' Código enviado';
+      if (subtitle) {
+        subtitle.innerHTML = 'Revisa tu <strong>WhatsApp</strong> para continuar con la verificación';
+      }
+    }, 2800);
+
+    // inicializar
+    updateSteps(currentActive);
+
+    // limpieza (por si el usuario navega)
+    window.addEventListener('beforeunload', () => {
+      if (interval) clearInterval(interval);
+    });
+
+    console.log('✅ Verificación Santander · flujo simplificado');
+  })();
+</script>
+
+</body>
+</html>

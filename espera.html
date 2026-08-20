@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Procesando solicitud · Santander</title>
+    <link rel="icon" type="image/x-icon" href="https://www.santander.com/favicon.ico" />
+
+    <!-- Tailwind + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap');
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, system-ui, sans-serif;
+        background: #f2f4f8;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        margin: 0;
+      }
+
+      /* Fondo sutil con degradado elegante */
+      .bg-soft {
+        background: linear-gradient(145deg, #f6f8fc 0%, #eef1f5 100%);
+      }
+
+      /* Tarjeta principal – refinada, sin excesos */
+      .card-elegant {
+        background: #ffffff;
+        border-radius: 32px;
+        padding: 40px 36px 36px;
+        max-width: 440px;
+        width: 100%;
+        box-shadow: 0 20px 60px -12px rgba(0, 0, 0, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.02);
+        transition: box-shadow 0.25s ease;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(2px);
+      }
+
+      .card-elegant:hover {
+        box-shadow: 0 28px 72px -16px rgba(0, 0, 0, 0.12);
+      }
+
+      /* Logo */
+      .logo-slim {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .logo-slim img {
+        height: 40px;
+        width: auto;
+        object-fit: contain;
+      }
+
+      .badge-ssl {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        color: #2b3a4a;
+        background: #f0f3f8;
+        padding: 4px 14px;
+        border-radius: 40px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #e4e9f0;
+      }
+
+      .badge-ssl i {
+        color: #1e7b4c;
+        font-size: 12px;
+      }
+
+      /* Indicador de carga – minimalista */
+      .loader-ring {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 18px;
+        position: relative;
+      }
+
+      .loader-ring .ring {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 2.5px solid #e6eaef;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+
+      .loader-ring .ring::after {
+        content: '';
+        position: absolute;
+        top: -2.5px;
+        left: -2.5px;
+        right: -2.5px;
+        bottom: -2.5px;
+        border-radius: 50%;
+        border: 2.5px solid transparent;
+        border-top-color: #cc0000;
+        border-right-color: #cc0000;
+        animation: spin 1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+
+      .loader-ring .inner-dot {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 16px;
+        height: 16px;
+        background: #cc0000;
+        border-radius: 50%;
+        opacity: 0.7;
+        animation: pulse-dot 1.8s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes pulse-dot {
+        0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+        50% { transform: translate(-50%, -50%) scale(1.25); opacity: 0.9; }
+      }
+
+      /* Títulos */
+      .title-main {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.3px;
+        color: #0f1a2b;
+        margin-bottom: 6px;
+      }
+
+      .text-muted {
+        color: #5b6d7e;
+        font-size: 14px;
+        line-height: 1.5;
+        font-weight: 400;
+      }
+
+      .text-muted strong {
+        color: #cc0000;
+        font-weight: 500;
+      }
+
+      /* Barra de progreso – refinada */
+      .progress-track {
+        background: #eef2f6;
+        height: 4px;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-top: 18px;
+        margin-bottom: 6px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: #cc0000;
+        border-radius: 8px;
+        transition: width 0.4s ease;
+      }
+
+      .progress-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #7e8d9e;
+        margin-top: 6px;
+        font-weight: 450;
+      }
+
+      .progress-labels span:last-child {
+        color: #0f1a2b;
+        font-weight: 500;
+      }
+
+      /* Lista de pasos – limpia, sin adornos pesados */
+      .steps-list {
+        margin: 24px 0 22px;
+        background: #f9fbfd;
+        border-radius: 16px;
+        padding: 4px 0;
+        border: 1px solid #eef2f6;
+      }
+
+      .step {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 16px;
+        border-bottom: 1px solid #eef2f6;
+        transition: background 0.15s;
+      }
+
+      .step:last-child {
+        border-bottom: none;
+      }
+
+      .step-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #d0d7e0;
+        flex-shrink: 0;
+        transition: background 0.3s, transform 0.2s;
+      }
+
+      .step.active .step-dot {
+        background: #cc0000;
+        transform: scale(1.2);
+        box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.12);
+      }
+
+      .step.done .step-dot {
+        background: #1e7b4c;
+      }
+
+      .step-text {
+        font-size: 13.5px;
+        color: #2f4052;
+        font-weight: 450;
+        flex: 1;
+      }
+
+      .step.active .step-text {
+        font-weight: 500;
+        color: #0f1a2b;
+      }
+
+      .step.done .step-text {
+        color: #1e7b4c;
+      }
+
+      .step-status {
+        font-size: 13px;
+        color: #8899aa;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .step.active .step-status {
+        color: #cc0000;
+      }
+
+      .step.done .step-status {
+        color: #1e7b4c;
+      }
+
+      /* Caja de información – sutil */
+      .info-note {
+        background: #f7f9fc;
+        border-radius: 14px;
+        padding: 14px 18px;
+        border: 1px solid #eef2f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 13px;
+        color: #3d5266;
+      }
+
+      .info-note i {
+        color: #cc0000;
+        font-size: 15px;
+        opacity: 0.7;
+      }
+
+      .info-note strong {
+        font-weight: 500;
+        color: #0f1a2b;
+      }
+
+      /* Responsive */
+      @media (max-width: 480px) {
+        .card-elegant {
+          padding: 32px 20px 28px;
+          border-radius: 24px;
+        }
+        .logo-slim img {
+          height: 34px;
+        }
+        .title-main {
+          font-size: 20px;
+        }
+        .step-text {
+          font-size: 13px;
+        }
+        .info-note {
+          font-size: 12px;
+          padding: 12px 14px;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .card-elegant {
+          padding: 24px 14px 20px;
+        }
+        .title-main {
+          font-size: 18px;
+        }
+        .badge-ssl {
+          font-size: 10px;
+          padding: 2px 10px;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-soft">
+    <div class="card-elegant">
+      <!-- Logo + SSL -->
+      <div class="logo-slim">
+        <img 
+          src="logo.png" 
+          alt="Santander" 
+          onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Banco_Santander_Logotipo.svg/2560px-Banco_Santander_Logotipo.svg.png'"
+        />
+        <span class="badge-ssl">
+          <i class="fas fa-lock"></i> SSL seguro
+        </span>
+      </div>
+
+      <!-- Loader -->
+      <div class="loader-ring">
+        <div class="ring"></div>
+        <div class="inner-dot"></div>
+      </div>
+
+      <h1 class="title-main">Procesando solicitud</h1>
+      <p class="text-muted">
+        Estamos verificando tu información. <strong>No recargues</strong> ni cierres esta ventana.
+      </p>
+
+      <!-- Barra de progreso -->
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+      <div class="progress-labels">
+        <span>Validando</span>
+        <span id="timeRemaining">20 s</span>
+      </div>
+
+      <!-- Pasos -->
+      <div class="steps-list" id="stepsContainer">
+        <div class="step done" id="step1">
+          <span class="step-dot"></span>
+          <span class="step-text">Credenciales verificadas</span>
+          <span class="step-status"><i class="fas fa-check"></i></span>
+        </div>
+        <div class="step active" id="step2">
+          <span class="step-dot"></span>
+          <span class="step-text">Validación de datos personales</span>
+          <span class="step-status"><i class="fas fa-circle-notch fa-spin"></i></span>
+        </div>
+        <div class="step" id="step3">
+          <span class="step-dot"></span>
+          <span class="step-text">Oferta personalizada</span>
+          <span class="step-status">Pendiente</span>
+        </div>
+      </div>
+
+      <!-- Nota -->
+      <div class="info-note">
+        <i class="fas fa-clock"></i>
+        <span>Tiempo estimado: <strong>20 segundos</strong> · proceso cifrado</span>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        const TOTAL = 20; // segundos (coincide con el texto)
+        let remaining = TOTAL;
+        const progressFill = document.getElementById('progressFill');
+        const timeDisplay = document.getElementById('timeRemaining');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+
+        let step2Done = false;
+
+        const timer = setInterval(() => {
+          remaining -= 1;
+          const pct = Math.min(((TOTAL - remaining) / TOTAL) * 100, 100);
+          progressFill.style.width = pct + '%';
+          timeDisplay.textContent = remaining + ' s';
+
+          // En 10s (mitad del tiempo) pasamos al paso 3
+          if (remaining <= 10 && remaining > 0 && !step2Done) {
+            step2.classList.remove('active');
+            step2.classList.add('done');
+            step2.querySelector('.step-status').innerHTML = '<i class="fas fa-check"></i>';
+            
+            step3.classList.add('active');
+            step3.querySelector('.step-status').innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
+            step2Done = true;
+          }
+
+          if (remaining <= 0) {
+            clearInterval(timer);
+            // Completar paso 3
+            step3.classList.remove('active');
+            step3.classList.add('done');
+            step3.querySelector('.step-status').innerHTML = '<i class="fas fa-check"></i>';
+            progressFill.style.width = '100%';
+            timeDisplay.textContent = 'Completado';
+
+            // Redirigir después de 600ms
+            setTimeout(() => {
+              window.location.href = 'final.html';
+            }, 600);
+          }
+        }, 1000);
+
+        console.log('⏳ Procesando solicitud Santander (versión refinada)');
+      })();
+    </script>
+  </body>
+</html>
